@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Metiny Timer – Las Duchów</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e14;
+            color: #d1d9e0;
+            margin: 0;
+            padding: 12px;
+            font-size: 0.95em;
+        }
+        h1 {
+            text-align: center;
+            color: #58a6ff;
+            margin: 8px 0 4px;
+            font-size: 1.6em;
+        }
+
+        .info, #current {
+            text-align: center;
+            color: #8b9ab3;
+            margin: 4px 0;
+            font-size: 0.9em;
+        }
+
+        .group-names-editor, .cycle-editor {
+            background: #161b22;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 860px;
+            margin: 10px auto;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .cycle-editor label { margin: 0 6px; }
+        .cycle-editor input { width: 55px; }
+
+        .tables-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+        .table-group {
+            flex: 1;
+            min-width: 280px;
+            max-width: 360px;
+        }
+        .table-title {
+            text-align: center;
+            font-size: 1.25em;
+            padding: 6px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-weight: bold;
+            background: #1f2937;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #161b22;
+            border-radius: 6px;
+            overflow: hidden;
+            font-size: 0.92em;
+        }
+        th, td {
+            padding: 6px 4px;
+            text-align: center;
+            border-bottom: 1px solid #2d3748;
+        }
+        th {
+            background: #1f6feb;
+            color: white;
+            font-size: 0.85em;
+            padding: 5px;
+        }
+        .ch   { font-weight: bold; width: 18%; }
+        .next { 
+            font-weight: bold; 
+            font-size: 1.1em; 
+            width: 28%; 
+            color: #ffaa00 !important; 
+            text-shadow: 0 0 5px #ffaa00aa; 
+        }
+        .rem  { font-weight: bold; font-size: 1.05em; width: 26%; }
+        .act  { width: 28%; white-space: nowrap; }
+
+        .btn-killed {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            min-width: 68px;
+        }
+        .btn-killed.normal  { background: #444d56; }
+        .btn-killed.normal:hover { background: #5a6673; }
+        .btn-killed.active  { background: #2ea043 !important; color: white; font-weight: bold; }
+
+        .btn-reset {
+            padding: 4px 8px;
+            font-size: 0.8em;
+            margin-left: 4px;
+            background: #93332e;
+        }
+        .btn-reset:hover { background: #b4413c; }
+
+        @media (max-width: 900px) {
+            .tables-container { flex-direction: column; }
+            .table-group { min-width: 100%; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Metiny Timer – Las Duchów</h1>
+
+    <div class="info">
+        ZBIŁEM → zielony | Reset → czerwony<br>
+        <strong>Następny</strong> zostaje aż do kolejnego ZBIŁEM
+    </div>
+
+    <div id="current">Aktualny czas: —</div>
+
+    <div class="group-names-editor">
+        <div>
+            <label>1:</label><input type="text" id="name-1" value="Ma-An" />
+            <label>2:</label><input type="text" id="name-2" value="Pung-Ma" />
+        </div>
+        <div style="margin-top: 8px;">
+            <label>3:</label><input type="text" id="name-3" value="Grupa 3" />
+            <label>4:</label><input type="text" id="name-4" value="Grupa 4" />
+            <button onclick="saveGroupNames()">Zapisz nazwy</button>
+        </div>
+    </div>
+
+    <div class="cycle-editor">
+        <label>1:</label><input type="number" id="cycle-1" value="40" min="1" max="180" />
+        <label>2:</label><input type="number" id="cycle-2" value="40" min="1" max="180" />
+        <label>3:</label><input type="number" id="cycle-3" value="40" min="1" max="180" />
+        <label>4:</label><input type="number" id="cycle-4" value="40" min="1" max="180" />
+        <button onclick="saveCycles()">Zapisz czasy</button>
+    </div>
+
+    <div class="tables-container">
+
+        <div class="table-group">
+            <div class="table-title" id="title-1">Ma-An</div>
+            <table id="table-1">
+                <thead><tr>
+                    <th>Ch</th>
+                    <th>Następny</th>
+                    <th>Poz.</th>
+                    <th>Akcja</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="table-group">
+            <div class="table-title" id="title-2">Pung-Ma</div>
+            <table id="table-2">
+                <thead><tr>
+                    <th>Ch</th>
+                    <th>Następny</th>
+                    <th>Poz.</th>
+                    <th>Akcja</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="table-group">
+            <div class="table-title" id="title-3">Grupa 3</div>
+            <table id="table-3">
+                <thead><tr>
+                    <th>Ch</th>
+                    <th>Następny</th>
+                    <th>Poz.</th>
+                    <th>Akcja</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="table-group">
+            <div class="table-title" id="title-4">Grupa 4</div>
+            <table id="table-4">
+                <thead><tr>
+                    <th>Ch</th>
+                    <th>Następny</th>
+                    <th>Poz.</th>
+                    <th>Akcja</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+    </div>
+
+<script>
+const CHANNELS = 6;
+const GROUPS = ['g1','g2','g3','g4'];
+
+let timers = JSON.parse(localStorage.getItem('metinyTimers')) || Object.fromEntries(GROUPS.map(g => [g, Array(CHANNELS).fill(0)]));
+let groupNames = JSON.parse(localStorage.getItem('metinyNames')) || { g1:"Ma-An", g2:"Pung-Ma", g3:"Grupa 3", g4:"Grupa 4" };
+let cycleMinutes = JSON.parse(localStorage.getItem('metinyCycles')) || { g1:40, g2:40, g3:40, g4:40 };
+
+function saveTimers()   { localStorage.setItem('metinyTimers', JSON.stringify(timers));   }
+function saveNames()    { localStorage.setItem('metinyNames',  JSON.stringify(groupNames)); }
+function saveCycles()   { localStorage.setItem('metinyCycles', JSON.stringify(cycleMinutes)); }
+
+function loadData() {
+    ['1','2','3','4'].forEach(n => {
+        document.getElementById(`name-${n}`).value  = groupNames[`g${n}`];
+        document.getElementById(`cycle-${n}`).value = cycleMinutes[`g${n}`];
+    });
+    updateTitles();
+}
+
+function updateTitles() {
+    ['1','2','3','4'].forEach(n => {
+        document.getElementById(`title-${n}`).textContent = groupNames[`g${n}`];
+    });
+}
+
+function saveGroupNames() {
+    ['1','2','3','4'].forEach(n => {
+        const val = document.getElementById(`name-${n}`).value.trim();
+        groupNames[`g${n}`] = val || n;
+    });
+    updateTitles();
+    saveNames();
+}
+
+function saveCycles() {
+    ['1','2','3','4'].forEach(n => {
+        const val = parseInt(document.getElementById(`cycle-${n}`).value) || 40;
+        cycleMinutes[`g${n}`] = Math.max(1, val);
+    });
+    saveCycles();
+    renderTables();
+}
+
+function markKilled(group, index) {
+    timers[group][index] = Date.now() + cycleMinutes[group] * 60000;
+    saveTimers();
+    renderTables();
+}
+
+function resetSingle(group, index) {
+    timers[group][index] = 0;
+    saveTimers();
+    renderTables();
+}
+
+function formatHour(ts) {
+    if (!ts) return '—';
+    return new Date(ts).toLocaleTimeString('pl-PL', {hour:'2-digit', minute:'2-digit'});
+}
+
+function formatMinSec(ms) {
+    if (ms <= 0) return 'GOTOWE!';
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    return m + ':' + s.toString().padStart(2,'0');
+}
+
+function renderTables() {
+    const now = Date.now();
+    document.getElementById('current').textContent = 'Czas: ' + new Date().toLocaleTimeString('pl-PL');
+
+    GROUPS.forEach((g, idx) => {
+        const tbody = document.querySelector(`#table-${idx+1} tbody`);
+        tbody.innerHTML = '';
+
+        for (let i = 0; i < CHANNELS; i++) {
+            const end = timers[g][i];
+            const remMs = end > now ? end - now : 0;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="ch">Ch${i+1}</td>
+                <td class="next">${formatHour(end)}</td>
+                <td class="rem">${formatMinSec(remMs)}</td>
+                <td class="act">
+                    <button class="btn-killed ${end > now ? 'active' : 'normal'}" 
+                            onclick="markKilled('${g}',${i})">ZBIŁEM</button>
+                    <button class="btn-reset" onclick="resetSingle('${g}',${i})">R</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+    });
+}
+
+loadData();
+renderTables();
+setInterval(renderTables, 1000);
+</script>
+</body>
+</html>
